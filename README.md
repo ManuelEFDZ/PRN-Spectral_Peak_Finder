@@ -1,1 +1,1 @@
-![Portada](b2b.png)
+![Portada](BlockDesign.png)
