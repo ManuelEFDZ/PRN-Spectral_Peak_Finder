@@ -46,13 +46,7 @@ signal s_axis_data_tvalid :  STD_LOGIC:='0';
 --out
 signal s_axis_data_tready :  STD_LOGIC;
 
-----AXIS_ADD_NOISE  MASTER-------
---in
-signal s_m_axis_noise_tready : STD_LOGIC:='0';
---out
-signal s_m_axis_noise_tdata :  STD_LOGIC_VECTOR ( 31 downto 0 );
-signal s_m_axis_noise_tlast :  STD_LOGIC;
-signal s_m_axis_noise_tvalid : STD_LOGIC;
+
 
 
  --------------------------- INFO OF THE  IDEAL SINC 
@@ -110,12 +104,8 @@ test_bench_ipcorewithFFT: entity work.FFT_IPCORE_wrapper
             AXI_Lite_Regs_wdata   =>s_AXI_Lite_Regs_wdata  ,
             AXI_Lite_Regs_wready  =>s_AXI_Lite_Regs_wready, 
             AXI_Lite_Regs_wstrb   =>s_AXI_Lite_Regs_wstrb ,
-            AXI_Lite_Regs_wvalid  =>s_AXI_Lite_Regs_wvalid,         
-            ---MASTER NOISE
-            m_axis_noise_tdata=> s_m_axis_noise_tdata,
-            m_axis_noise_tlast =>s_m_axis_noise_tlast,
-            m_axis_noise_tready=> s_m_axis_noise_tready,
-            m_axis_noise_tvalid =>s_m_axis_noise_tvalid
+            AXI_Lite_Regs_wvalid  =>s_AXI_Lite_Regs_wvalid        
+   
             
        );
  
@@ -169,20 +159,6 @@ test_bench_ipcorewithFFT: entity work.FFT_IPCORE_wrapper
  s_axi_lite_regs_awprot<= "000";
  s_axi_lite_regs_awvalid<= '1';
  s_axi_lite_regs_wdata<= "00000000000000000000000000000000"; ---- REG0 whith 0 data en stop
- s_axi_lite_regs_wstrb<= "1111";
- s_axi_lite_regs_wvalid<= '1';
- wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_awready = '1' and s_axi_lite_regs_wready = '1';
- s_axi_lite_regs_awvalid<= '0';
- s_axi_lite_regs_wvaliD<= '0';
- wait until rising_edge(ACLK_100MHz);
- s_axi_lite_regs_bready<= '1';
- wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_bvalid = '1';
- s_axi_lite_regs_bready<= '0';
- --Reg2 ADD NOISE
- s_axi_lite_regs_awaddr<= "0001000";
- s_axi_lite_regs_awprot<= "000";
- s_axi_lite_regs_awvalid<= '1';
- s_axi_lite_regs_wdata<= "00000000000000000000000000000111"; ---- REG2 whith noise data en stop
  s_axi_lite_regs_wstrb<= "1111";
  s_axi_lite_regs_wvalid<= '1';
  wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_awready = '1' and s_axi_lite_regs_wready = '1';
@@ -284,24 +260,5 @@ wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_bvalid = '1';
          s_axis_data_tlast<= '0';
  wait;
  end process;
- 
- 
- ------Mater of sending samples
---nou
-
- 
- ----Master of sending noise
- process
-begin
-
-wait until rising_edge(ACLK_100MHz) and RESETN = '1'; 
-    if startDSP = '0' then 
-    s_m_axis_noise_tready<= '1';
-    else
-    s_m_axis_noise_tready<= '0';
-    end if;
-
-end process;
-
-                
+                 
 end Behavioral;
