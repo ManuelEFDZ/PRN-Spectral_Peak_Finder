@@ -1,4 +1,3 @@
-
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
@@ -12,31 +11,31 @@ entity Logic is
 
         Reg_0_Start_Stop        : in  std_logic;
         Reg_1_ACK_Finish        : in  std_logic; ---que viene de la lectura del reg 1
-        Reg_3_N_Muestras_FFT    : in  integer range 0 to 4096 ;
-        Reg_4_Minima_Separacion : in  unsigned(11 downto 0);
-        Reg_5_Umbral_minimo_pw  : in  unsigned(31 downto 0);
+        Reg_2_N_Muestras_FFT    : in  integer range 0 to 4096 ;
+        Reg_3_Minima_Separacion : in  unsigned(11 downto 0);
+        Reg_4_Umbral_minimo_pw  : in  unsigned(31 downto 0);
 
-        Reg_6_Pw_Max            : out unsigned(31 downto 0);
-        Reg_7_Pw_Min            : out unsigned(31 downto 0);
-        Reg_8_P_Media           : out unsigned(31 downto 0);
+        Reg_5_Pw_Max            : out unsigned(31 downto 0);
+        Reg_6_Pw_Min            : out unsigned(31 downto 0);
+        Reg_7_P_Media           : out unsigned(31 downto 0);
 
-        Reg_9_BW_lob1_3dB       : out unsigned(11 downto 0);
-        Reg_10_BW_lob2_A        : out unsigned(11 downto 0);
-        Reg_11_BW_lob2_B        : out unsigned(11 downto 0);
+        Reg_8_BW_lob1_3dB       : out unsigned(11 downto 0);
+        Reg_9_BW_lob2_A        : out unsigned(11 downto 0);
+        Reg_10_BW_lob2_B        : out unsigned(11 downto 0);
 
-        Reg_12_Bin_1            : out unsigned(31 downto 0);
-        Reg_13_Bin_2            : out unsigned(31 downto 0);
-        Reg_14_Bin_3            : out unsigned(31 downto 0);
-        Reg_15_Bin_4            : out unsigned(31 downto 0);
-        Reg_16_Bin_5            : out unsigned(31 downto 0);
+        Reg_11_Bin_1            : out unsigned(31 downto 0);
+        Reg_12_Bin_2            : out unsigned(31 downto 0);
+        Reg_13_Bin_3            : out unsigned(31 downto 0);
+        Reg_14_Bin_4            : out unsigned(31 downto 0);
+        Reg_15_Bin_5            : out unsigned(31 downto 0);
 
-        Reg_17_Pw_1             : out unsigned(31 downto 0);
-        Reg_18_Pw_2             : out unsigned(31 downto 0);
-        Reg_19_Pw_3             : out unsigned(31 downto 0);
-        Reg_20_Pw_4             : out unsigned(31 downto 0);
-        Reg_21_Pw_5             : out unsigned(31 downto 0);
+        Reg_16_Pw_1             : out unsigned(31 downto 0);
+        Reg_17_Pw_2             : out unsigned(31 downto 0);
+        Reg_18_Pw_3             : out unsigned(31 downto 0);
+        Reg_19_Pw_4             : out unsigned(31 downto 0);
+        Reg_20_Pw_5             : out unsigned(31 downto 0);
 
-        Finish                  : out std_logic;
+        Reg_21_Finish           : out std_logic;
         dato_valid              : in  std_logic
     );
 end Logic;
@@ -124,7 +123,7 @@ begin
             else
                 -- Por defecto no se escribe en BRAM salvo en el ciclo de dato válido
                 s_bram_we <= '0';
-                ultima_muestra := to_unsigned(Reg_3_N_Muestras_FFT - 1, 12);
+                ultima_muestra := to_unsigned(Reg_2_N_Muestras_FFT - 1, 12);
 
                 case estado is                       
                     when DSP =>
@@ -142,10 +141,10 @@ begin
                             end if;
 
                             ----Distancias
-                            sep1 := s_bram_waddr - Bin_1 >= Reg_4_Minima_Separacion;
-                            sep2 := s_bram_waddr - Bin_2 >= Reg_4_Minima_Separacion;
-                            sep3 := s_bram_waddr - Bin_3 >= Reg_4_Minima_Separacion;
-                            sep4 := s_bram_waddr - Bin_4 >= Reg_4_Minima_Separacion;
+                            sep1 := s_bram_waddr - Bin_1 >= Reg_3_Minima_Separacion;
+                            sep2 := s_bram_waddr - Bin_2 >= Reg_3_Minima_Separacion;
+                            sep3 := s_bram_waddr - Bin_3 >= Reg_3_Minima_Separacion;
+                            sep4 := s_bram_waddr - Bin_4 >= Reg_3_Minima_Separacion;
 
                             Pw_Acumulada <= Pw_Acumulada + resize(actual_pw,48);
 
@@ -153,13 +152,13 @@ begin
                                 cerrojo <= '0';
                             end if;
 
-                            if actual_pw < Pw_Min and actual_pw>= Reg_5_Umbral_minimo_pw then
+                            if actual_pw < Pw_Min and actual_pw>= Reg_4_Umbral_minimo_pw then
                                 Pw_Min <= actual_pw;
                             end if;
 
                             if actual_pw < pw_anterior and cerrojo = '0' then
                                 cerrojo <= '1';
-                                if pw_anterior >= Reg_5_Umbral_minimo_pw then
+                                if pw_anterior >= Reg_4_Umbral_minimo_pw then
 
                                     if pw_anterior >= Pw_1 then
                                         Pw_1 <= pw_anterior; Bin_1 <= s_bram_waddr;
@@ -245,7 +244,7 @@ begin
                             if bin_leido = (ultima_muestra) then
                                 lectura_valida <= '0';
                                 terminado <= '1';
-                                  case Reg_3_N_Muestras_FFT is
+                                  case Reg_2_N_Muestras_FFT is
                                 when 8      => Pw_Media <= resize(shift_right(Pw_Acumulada, 3), 32);
                                 when 16     => Pw_Media <= resize(shift_right(Pw_Acumulada, 4), 32);
                                 when 32     => Pw_Media <= resize(shift_right(Pw_Acumulada, 5), 32);
@@ -305,31 +304,32 @@ begin
     end process;
 
     ---reasignacion de las salidas a las señales
-    Reg_6_Pw_Max      <= Pw_1;
-    Reg_7_Pw_Min      <= Pw_Min;
-    Reg_8_P_Media     <= Pw_Media; 
+    Reg_5_Pw_Max      <= Pw_1;
+    Reg_6_Pw_Min      <= Pw_Min;
+    Reg_7_P_Media     <= Pw_Media; 
 
-    Reg_12_Bin_1      <= resize(Bin_1, 32);
-    Reg_13_Bin_2      <= resize(Bin_2, 32);
-    Reg_14_Bin_3      <= resize(Bin_3, 32);
-    Reg_15_Bin_4      <= resize(Bin_4, 32);
-    Reg_16_Bin_5      <= resize(Bin_5, 32);
+    Reg_11_Bin_1      <= resize(Bin_1, 32);
+    Reg_12_Bin_2      <= resize(Bin_2, 32);
+    Reg_13_Bin_3      <= resize(Bin_3, 32);
+    Reg_14_Bin_4      <= resize(Bin_4, 32);
+    Reg_15_Bin_5      <= resize(Bin_5, 32);
 
-    Reg_17_Pw_1       <= Pw_1;
-    Reg_18_Pw_2       <= Pw_2;
-    Reg_19_Pw_3       <= Pw_3;
-    Reg_20_Pw_4       <= Pw_4;
-    Reg_21_Pw_5       <= Pw_5;
+    Reg_16_Pw_1       <= Pw_1;
+    Reg_17_Pw_2       <= Pw_2;
+    Reg_18_Pw_3       <= Pw_3;
+    Reg_19_Pw_4       <= Pw_4;
+    Reg_20_Pw_5       <= Pw_5;
 
     BRAM_pw_read_addr <= actual_bin;
-    Finish            <= terminado;
-    Reg_9_BW_lob1_3dB  <= Bin_Lobulo_1_segundo - Bin_Lobulo_1_primero when fin_lob1 = '1' else (others=>'0');
-    Reg_10_BW_lob2_A <= Bin_Lobulo_2_Asegundo - Bin_Lobulo_2_Aprimero when fin_lob2_A = '1' else (others=>'0');
-    Reg_11_BW_lob2_B <= Bin_Lobulo_2_Bsegundo - Bin_Lobulo_2_Bprimero when fin_lob2_B = '1' else (others=>'0');
+    Reg_8_BW_lob1_3dB  <= Bin_Lobulo_1_segundo - Bin_Lobulo_1_primero when fin_lob1 = '1' else (others=>'0');
+    Reg_9_BW_lob2_A <= Bin_Lobulo_2_Asegundo - Bin_Lobulo_2_Aprimero when fin_lob2_A = '1' else (others=>'0');
+    Reg_10_BW_lob2_B <= Bin_Lobulo_2_Bsegundo - Bin_Lobulo_2_Bprimero when fin_lob2_B = '1' else (others=>'0');
+    Reg_21_Finish            <= terminado;
+
      
 end Behavioral;
 -- ready to upload
- ------suelo de ruido Pacumulada/Pmedia y luego Pmax/Pmedia --> la potencia media se calcula así abajo  
+        --la potencia media se calcula así abajo  
                     --256 --> desplazamiento de la potencia acumulada  shift_right(acum_pw,8)
                     --512 --> desplazamiento de la potencia acumulada  shift_right(acum_pw,9)
                     --1024 --> desplazamiento de la potencia acumulada shift_right(acum_pw,10)
@@ -339,7 +339,7 @@ end Behavioral;
  ------BW coges la Pot máxima y calculas a -3db que es Pmax entre 2, desplazamiento a la derecha de 1 bit 
  ------ mi fpga tiene 50 BRAMs que pueden guardar 36 Kbits cada uno , 1800 Kbits en total 
             ---por lo tanto si quiero guardar
-                                        ---- 256 * 32 bits de potencia 8192 bits /26 Kbits = 0.22 bloques
+                                        ---- 256 * 32 bits de potencia 8192 bits /36 Kbits = 0.22 bloques
                                         ---- 512 * 32 bits de potencia 16384 bits /36 Kbits  = 0.45 bloques
                                         ---- 1024 * 32 bits de potencia 32768 bits/36 Kbits = 0.91 bloques
                                         ----2048 * 32 bits de potencia 65536/36 kbits = 1.82 bloques
