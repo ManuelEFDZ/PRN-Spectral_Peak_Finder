@@ -19,10 +19,10 @@ entity IpCore_Peak_Finder_Manuel_master_stream_v1_0_M_AXIS_N_Samples is
 		-- Users to add ports here
 
 		-- User ports ends
-		numero_muestras_fft : in integer range 0 to 4096;
-	     Reg_1_ACK_Finish: in std_logic; ---que viene de la lectura del reg 1
+    	Reg_0_Start_Stop: in std_logic;
+	    Reg_1_ACK_Finish: in std_logic; ---que viene de la lectura del reg 1
+	    numero_muestras_fft : in integer range 0 to 4096;
         registro_escrito : in std_logic;
-		Reg_0_Start_Stop: in std_logic;
 		-- Global ports
 		M_AXIS_ACLK	: in std_logic;
 		-- 
