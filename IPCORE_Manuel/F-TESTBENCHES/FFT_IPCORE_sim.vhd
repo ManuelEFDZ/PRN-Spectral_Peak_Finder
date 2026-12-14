@@ -65,14 +65,6 @@ constant imaginary_sinc : imaginary_info_square_Hz := (
 );
  
 
-
- 
- 
- 
- 
-
-
-
 begin
 
 test_bench_ipcorewithFFT: entity work.FFT_IPCORE_wrapper
@@ -145,10 +137,7 @@ test_bench_ipcorewithFFT: entity work.FFT_IPCORE_wrapper
            -- s_axi_lite_regs_arvalid
           --  s_axi_lite_regs_rready 
             
-            
-            
-            
-                
+               
  process
  begin
         
@@ -202,7 +191,7 @@ wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_bvalid = '1';
 s_axi_lite_regs_awaddr<= "0010000";                                  
 s_axi_lite_regs_awprot<= "000";                                      
 s_axi_lite_regs_awvalid<= '1';                                       
-s_axi_lite_regs_wdata<= "00000000000000000000000000000000"; ---- REG5 minimal power 0 W  de momento
+s_axi_lite_regs_wdata<= "00000000000000000000000000000000"; ---- REG4 minimal power 0 W  de momento
 s_axi_lite_regs_wstrb<= "1111";                                      
 s_axi_lite_regs_wvalid<= '1';                                        
 wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_awready = '1';
