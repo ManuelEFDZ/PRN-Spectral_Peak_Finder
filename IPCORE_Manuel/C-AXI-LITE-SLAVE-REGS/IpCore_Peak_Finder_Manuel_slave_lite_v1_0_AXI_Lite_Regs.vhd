@@ -20,32 +20,33 @@ entity IpCore_Peak_Finder_Manuel_slave_lite_v1_0_AXI_Lite_Regs is
 		---lectura
          info_reg0StartStop: out std_logic;
          info_reg1ACK : out std_logic;
-         info_reg2 : out unsigned(31 downto 0);
-         info_reg3_N_Muestras_FFT: out integer range 0 to 4096;
-         info_reg4_minimasep: out unsigned(11 downto 0);
-         info_reg5_umbral_minimo: out unsigned(31 downto 0);
+         info_reg2_N_Muestras_FFT: out integer range 0 to 4096;
+         info_reg3_minimasep: out unsigned(11 downto 0);
+         info_reg4_umbral_minimo: out unsigned(31 downto 0);
          --escritura
-         info_FINISH : in std_logic;
 
+         infoReg_5 : in unsigned(31 downto 0);
          infoReg_6 : in unsigned(31 downto 0);
          infoReg_7 : in unsigned(31 downto 0);
-         infoReg_8 : in unsigned(31 downto 0);
          
-         infoReg_9 : in unsigned (11 downto 0);
+         infoReg_8 : in unsigned (11 downto 0);
+         infoReg_9: in unsigned(11 downto 0); 
          infoReg_10: in unsigned(11 downto 0); 
-         infoReg_11: in unsigned(11 downto 0); 
          
+         infoReg_11 : in unsigned(31 downto 0);
          infoReg_12 : in unsigned(31 downto 0);
          infoReg_13 : in unsigned(31 downto 0);
          infoReg_14 : in unsigned(31 downto 0);
          infoReg_15 : in unsigned(31 downto 0);
-         infoReg_16 : in unsigned(31 downto 0);
          
+         infoReg_16 : in unsigned(31 downto 0);
          infoReg_17 : in unsigned(31 downto 0);
          infoReg_18 : in unsigned(31 downto 0);
          infoReg_19 : in unsigned(31 downto 0);
          infoReg_20 : in unsigned(31 downto 0);
-         infoReg_21 : in unsigned(31 downto 0);
+         
+         info_reg21FINISH : in std_logic;
+
          
          escritura_muestras_fft: out std_logic;
         
@@ -165,9 +166,8 @@ architecture arch_imp of IpCore_Peak_Finder_Manuel_slave_lite_v1_0_AXI_Lite_Regs
 	signal slv_reg19	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg20	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg21	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
-	signal slv_reg22    :std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal byte_index	: integer;
-    
+        
     signal s_regACK: std_logic;
 	 signal mem_logic  : std_logic_vector(ADDR_LSB + OPT_MEM_ADDR_BITS downto ADDR_LSB);
 
@@ -315,6 +315,7 @@ begin
 	                -- Respective byte enables are asserted as per write strobes                   
 	                -- slave registor 2
 	                slv_reg2(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
+	                s_escritura_muestras_fft<= '1';
 	              end if;
 	            end loop;
 	          when b"00011" =>
@@ -322,7 +323,6 @@ begin
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
 	                -- slave registor 3
-	                s_escritura_muestras_fft<= '1';
 	                slv_reg3(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
@@ -334,21 +334,14 @@ begin
 	                slv_reg4(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"00101" =>
-	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
-	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
-	                -- Respective byte enables are asserted as per write strobes                   
-	                -- slave registor 5
-	                slv_reg5(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
-	              end if;
-	            end loop;
+	         
 	          when others =>
 	            slv_reg0 <= slv_reg0;
 	            slv_reg1 <= slv_reg1;
 	            slv_reg2 <= slv_reg2;
 	            slv_reg3 <= slv_reg3;
 	            slv_reg4 <= slv_reg4;
-	            slv_reg5 <= slv_reg5;
+	         --  slv_reg5 <= slv_reg5;
 	          --  slv_reg6 <= slv_reg6;
 	          --  slv_reg7 <= slv_reg7;
 	         --   slv_reg8 <= slv_reg8;
@@ -443,7 +436,6 @@ begin
 	 slv_reg19 when (axi_araddr(ADDR_LSB+OPT_MEM_ADDR_BITS downto ADDR_LSB) = "10011" ) else 
 	 slv_reg20 when (axi_araddr(ADDR_LSB+OPT_MEM_ADDR_BITS downto ADDR_LSB) = "10100" ) else 
 	 slv_reg21 when (axi_araddr(ADDR_LSB+OPT_MEM_ADDR_BITS downto ADDR_LSB) = "10101" ) else 
-	 slv_reg22 when (axi_araddr(ADDR_LSB+OPT_MEM_ADDR_BITS downto ADDR_LSB) = "10110" ) else 
 
 	 (others => '0');
 
@@ -455,12 +447,13 @@ begin
         if rising_edge(S_AXI_ACLK) then 
             if S_AXI_ARESETN = '0' then 
             
+               slv_reg5<= (others=>'0');
                slv_reg6<= (others=>'0');
                slv_reg7<= (others=>'0');
                slv_reg8<= (others=>'0');
                slv_reg9<= (others=>'0');
                slv_reg10<= (others=>'0');
-               slv_reg11<= (others=>'0');
+               slv_reg11<= (others=> '0');
                slv_reg12<= (others=> '0');
                slv_reg13<= (others=> '0');
                slv_reg14<= (others=> '0');
@@ -470,29 +463,31 @@ begin
                slv_reg18<= (others=> '0');
                slv_reg19<= (others=> '0');
                slv_reg20<= (others=> '0');
-               slv_reg21<= (others=> '0');
-               slv_reg22<=(others=>'0');
+               slv_reg21<=(others=>'0');
               
  
             else
+              slv_reg5<=std_logic_vector(infoReg_5);
               slv_reg6<=std_logic_vector(infoReg_6);
               slv_reg7<=std_logic_vector(infoReg_7);
-              slv_reg8<=std_logic_vector(infoReg_8);
               
-              slv_reg9<= std_logic_vector(resize(infoReg_9,32));
-              slv_reg10<=std_logic_vector(resize(infoReg_10,32));
-              slv_reg11<= std_logic_vector(resize(infoReg_11,32));
+              slv_reg8<= std_logic_vector(resize(infoReg_8,32));
+              slv_reg9<=std_logic_vector(resize(infoReg_9,32));
+              slv_reg10<= std_logic_vector(resize(infoReg_10,32));
+              
+              slv_reg11<=  std_logic_vector(infoReg_11);
               slv_reg12<=  std_logic_vector(infoReg_12);
               slv_reg13<=  std_logic_vector(infoReg_13);
               slv_reg14<=  std_logic_vector(infoReg_14);
               slv_reg15<=  std_logic_vector(infoReg_15);
+              
               slv_reg16<=  std_logic_vector(infoReg_16);
               slv_reg17<=  std_logic_vector(infoReg_17);
               slv_reg18<=  std_logic_vector(infoReg_18);
               slv_reg19<=  std_logic_vector(infoReg_19);
               slv_reg20<=  std_logic_vector(infoReg_20);
-              slv_reg21<=  std_logic_vector(infoReg_21);
-              slv_reg22 <= (31 downto 1 => '0') & info_FINISH;
+              
+              slv_reg21<= (31 downto 1 => '0') & info_reg21FINISH;
               
             end if;
           end if;
@@ -507,10 +502,9 @@ begin
    info_reg1ACK<= s_regACK;
    escritura_muestras_fft<= s_escritura_muestras_fft;
 
-   info_reg2<= unsigned(slv_reg2);
-   info_reg3_N_Muestras_FFT<= to_integer(unsigned(slv_reg3));
-   info_reg4_minimasep<= resize(unsigned(slv_reg4),12);
-   info_reg5_umbral_minimo<= unsigned(slv_reg5);
+   info_reg2_N_Muestras_FFT<= to_integer(unsigned(slv_reg2));
+   info_reg3_minimasep<= resize(unsigned(slv_reg3),12);
+   info_reg4_umbral_minimo<= unsigned(slv_reg4);
    
 end arch_imp;
 
