@@ -17,26 +17,26 @@ int FM = 500;
 /* Peak Finder AXI4-Lite Registers (base 0x44A00000) */
 volatile uint32_t *mydir_reg0  = (volatile uint32_t *)0x44A00000; // Reg0 Start/Stop
 volatile uint32_t *mydir_reg1  = (volatile uint32_t *)0x44A00004; // Reg1 Reset (read)
-volatile uint32_t *mydir_reg3  = (volatile uint32_t *)0x44A0000C; // Reg3 N_Samples
-volatile uint32_t *mydir_reg4  = (volatile uint32_t *)0x44A00010; // Reg4 Min_Sep
-volatile uint32_t *mydir_reg5  = (volatile uint32_t *)0x44A00014; // Reg5 Threshold
-volatile uint32_t *mydir_reg6  = (volatile uint32_t *)0x44A00018; // Reg6 PWmax
-volatile uint32_t *mydir_reg7  = (volatile uint32_t *)0x44A0001C; // Reg7 PWmin
-volatile uint32_t *mydir_reg8  = (volatile uint32_t *)0x44A00020; // Reg8 Pavg
-volatile uint32_t *mydir_reg9  = (volatile uint32_t *)0x44A00024; // Reg9 BW1lobe
-volatile uint32_t *mydir_reg10 = (volatile uint32_t *)0x44A00028; // Reg10 BW2lobeA
-volatile uint32_t *mydir_reg11 = (volatile uint32_t *)0x44A0002C; // Reg11 BW2lobeB
-volatile uint32_t *mydir_reg12 = (volatile uint32_t *)0x44A00030; // Reg12 Bin1
-volatile uint32_t *mydir_reg13 = (volatile uint32_t *)0x44A00034; // Reg13 Bin2
-volatile uint32_t *mydir_reg14 = (volatile uint32_t *)0x44A00038; // Reg14 Bin3
-volatile uint32_t *mydir_reg15 = (volatile uint32_t *)0x44A0003C; // Reg15 Bin4
-volatile uint32_t *mydir_reg16 = (volatile uint32_t *)0x44A00040; // Reg16 Bin5
-volatile uint32_t *mydir_reg17 = (volatile uint32_t *)0x44A00044; // Reg17 PW1
-volatile uint32_t *mydir_reg18 = (volatile uint32_t *)0x44A00048; // Reg18 PW2
-volatile uint32_t *mydir_reg19 = (volatile uint32_t *)0x44A0004C; // Reg19 PW3
-volatile uint32_t *mydir_reg20 = (volatile uint32_t *)0x44A00050; // Reg20 PW4
-volatile uint32_t *mydir_reg21 = (volatile uint32_t *)0x44A00054; // Reg21 PW5
-volatile uint32_t *regFinish   = (volatile uint32_t *)0x44A00058; // Reg22 Finish
+volatile uint32_t *mydir_reg3  = (volatile uint32_t *)0x44A00008; // Reg2 N_Samples
+volatile uint32_t *mydir_reg4  = (volatile uint32_t *)0x44A0000C; // Reg3 Min_Sep
+volatile uint32_t *mydir_reg5  = (volatile uint32_t *)0x44A00010; // Reg4 Threshold
+volatile uint32_t *mydir_reg6  = (volatile uint32_t *)0x44A00014; // Reg5 PWmax
+volatile uint32_t *mydir_reg7  = (volatile uint32_t *)0x44A00018; // Reg6 PWmin
+volatile uint32_t *mydir_reg8  = (volatile uint32_t *)0x44A0001C; // Reg7 Pavg
+volatile uint32_t *mydir_reg9  = (volatile uint32_t *)0x44A00020; // Reg8 BW1lobe
+volatile uint32_t *mydir_reg10 = (volatile uint32_t *)0x44A00024; // Reg9 BW2lobeA
+volatile uint32_t *mydir_reg11 = (volatile uint32_t *)0x44A00028; // Reg10 BW2lobeB
+volatile uint32_t *mydir_reg12 = (volatile uint32_t *)0x44A0002C; // Reg11 Bin1
+volatile uint32_t *mydir_reg13 = (volatile uint32_t *)0x44A00030; // Reg12 Bin2
+volatile uint32_t *mydir_reg14 = (volatile uint32_t *)0x44A00034; // Reg13 Bin3
+volatile uint32_t *mydir_reg15 = (volatile uint32_t *)0x44A00038; // Reg14 Bin4
+volatile uint32_t *mydir_reg16 = (volatile uint32_t *)0x44A0003C; // Reg15 Bin5
+volatile uint32_t *mydir_reg17 = (volatile uint32_t *)0x44A00040; // Reg16 PW1
+volatile uint32_t *mydir_reg18 = (volatile uint32_t *)0x44A00044; // Reg17 PW2
+volatile uint32_t *mydir_reg19 = (volatile uint32_t *)0x44A00048; // Reg18 PW3
+volatile uint32_t *mydir_reg20 = (volatile uint32_t *)0x44A0004C; // Reg19 PW4
+volatile uint32_t *mydir_reg21 = (volatile uint32_t *)0x44A00050; // Reg20 PW5
+volatile uint32_t *regFinish   = (volatile uint32_t *)0x44A00054; // Reg21 Finish
 
 int init_dma(void) {
     XAxiDma_Config *CfgPtr;
