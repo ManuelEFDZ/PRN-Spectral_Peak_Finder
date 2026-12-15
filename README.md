@@ -4,6 +4,9 @@
 **Interfaces:** AXI4-Stream (Slave & Master) + AXI4-Lite (Slave)  
 **System Peripherals:** AXI DMA + Xilinx FFT IP + Block RAM + AXI UART Lite  
 
+![Foto1](BlockDesign.png)
+
+----
 #### 1. IP Core Objective
 This IP Core implements a hardware DSP accelerator on an FPGA for the real-time spectral analysis of **PRN (Pseudo-Random Noise)** signals from **GNSS constellations** such as **GPS** or **Galileo**. PRN sequences are deterministic, public codes transmitted continuously by each satellite so that receivers can identify, synchronize with, and **locate them**.
 
@@ -12,8 +15,7 @@ Processing complex frequency-domain samples delivered by an upstream FFT at **10
 * **Doppler Shift Estimation:** Determines the exact frequency bin index of the main lobe's center peak, enabling the host processor to compute the Doppler frequency offset ($\Delta f_d$).
 * **$-3\text{ dB}$ Lobe Bandwidth & Mean Power Extraction:** Using an internal **4-BRAM** power buffer (up to 4096 32-bit bins), measures the $-3\text{ dB}$ (half-power) bandwidth of the **main lobe** and **both adjacent secondary lobes**—parameters governed by the PRN chip rate ($f_{\text{chip}}$)—along with the **Mean Spectral Power ($P_{\text{avg}}$)** so the host processor can evaluate the **Spectral Peak-to-Average Power Ratio ($P_{\max} / P_{\text{avg}}$)** to confirm signal presence and verify its $\text{sinc}^2(f)$ spectral signature.
 
-![Foto1](BlockDesign.png)
-
+![Foto2](OnlyIPCore_BlockDesign.png)
 ---
 
 #### 2. S_AXIS_Info_FFT (AXI4-Stream Slave Interface)
@@ -33,8 +35,8 @@ Sample ingestion and post-processing are governed by an AXI4-Stream handshake (`
 * **Real-Time Sweep (`DSP` state):** While `Reg 0` bit 0 is asserted (`'1'`), each valid sample computes instantaneous power ($P = I^2 + Q^2$), writes the bin power into the internal BRAM, accumulates total spectral power (`Pw_Acumulada`), updates `Min Pw`, and tracks the Top-5 peaks.
 * **Frame Synchronization & Post-Processing (`DSP_FINISH` state):** `s_axis_info_fft_tlast` is included on the port for AXI4-Stream compliance, while end-of-frame transition to `DSP_FINISH` is triggered internally once the sample counter reaches $N_{\text{FFT}} - 1$. During `DSP_FINISH`, the core sweeps the stored BRAM spectrum (bins `0` to $N - 1$) to compute the $-3\text{ dB}$ lobe bandwidths (`Reg 8`–`Reg 10`), derives `P_avg` (`Reg 7`) by right-shifting accumulated power by $\log_2(N)$ bits, and asserts `FINISH` (`Reg 21`).
 
-![Foto2](OnlyIPCore_BlockDesign.pngF)
 
+![Foto3](FT_IPCORE_Block.png)
 ---
 
 #### 3. AXI_Lite_Regs (AXI4-Lite Slave Interface)
@@ -70,7 +72,6 @@ The `AXI_Lite_Regs` interface provides a 32-bit memory-mapped register bank (**2
 | **Reg 20** | `0x50` | **Peak 5 Power (`Pw`)** | RO | Detected power value ($I^2 + Q^2$) of Peak 5. |
 | **Reg 21** | `0x54` | **Processing Done Flag (`FINISH`)** | RO | 22nd register in the bank (`0x54`). Status flag (`Bit 0 = 1`) indicating that BRAM post-processing is complete and output Registers 5–20 hold valid data ready to be read before reading **Reg 1**. |
 
-![Foto3](FT_IPCORE_Block.png)
 
 ---
 
