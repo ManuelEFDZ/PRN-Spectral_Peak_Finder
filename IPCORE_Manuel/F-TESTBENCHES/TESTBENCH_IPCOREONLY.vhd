@@ -77,35 +77,35 @@ test_bench_ipcoreOnly: entity work.ONLY_IPCORE_wrapper
             clk=>ACLK_100MHz,
             btnC =>RESETN,
             ----AXI_LITE
-            AXI_Lite_Regs_0_araddr  =>s_AXI_Lite_Regs_araddr,
-            AXI_Lite_Regs_0_arprot  =>s_AXI_Lite_Regs_arprot,
-            AXI_Lite_Regs_0_arready =>s_AXI_Lite_Regs_arready,
-            AXI_Lite_Regs_0_arvalid =>s_AXI_Lite_Regs_arvalid,
-            AXI_Lite_Regs_0_awaddr  =>s_AXI_Lite_Regs_awaddr,
-            AXI_Lite_Regs_0_awprot  =>s_AXI_Lite_Regs_awprot ,
-            AXI_Lite_Regs_0_awready =>s_AXI_Lite_Regs_awready,
-            AXI_Lite_Regs_0_awvalid =>s_AXI_Lite_Regs_awvalid,
-            AXI_Lite_Regs_0_bready  =>s_AXI_Lite_Regs_bready ,
-            AXI_Lite_Regs_0_bresp   =>s_AXI_Lite_Regs_bresp  ,
-            AXI_Lite_Regs_0_bvalid  =>s_AXI_Lite_Regs_bvalid ,
-            AXI_Lite_Regs_0_rdata   =>s_AXI_Lite_Regs_rdata  ,
-            AXI_Lite_Regs_0_rready  =>s_AXI_Lite_Regs_rready ,
-            AXI_Lite_Regs_0_rresp   =>s_AXI_Lite_Regs_rresp  ,
-            AXI_Lite_Regs_0_rvalid  =>s_AXI_Lite_Regs_rvalid ,
-            AXI_Lite_Regs_0_wdata   =>s_AXI_Lite_Regs_wdata  ,
-            AXI_Lite_Regs_0_wready  =>s_AXI_Lite_Regs_wready, 
-            AXI_Lite_Regs_0_wstrb   =>s_AXI_Lite_Regs_wstrb ,
-            AXI_Lite_Regs_0_wvalid  =>s_AXI_Lite_Regs_wvalid, 
+            AXI_Lite_Regs_araddr  =>s_AXI_Lite_Regs_araddr,
+            AXI_Lite_Regs_arprot  =>s_AXI_Lite_Regs_arprot,
+            AXI_Lite_Regs_arready =>s_AXI_Lite_Regs_arready,
+            AXI_Lite_Regs_arvalid =>s_AXI_Lite_Regs_arvalid,
+            AXI_Lite_Regs_awaddr  =>s_AXI_Lite_Regs_awaddr,
+            AXI_Lite_Regs_awprot  =>s_AXI_Lite_Regs_awprot ,
+            AXI_Lite_Regs_awready =>s_AXI_Lite_Regs_awready,
+            AXI_Lite_Regs_awvalid =>s_AXI_Lite_Regs_awvalid,
+            AXI_Lite_Regs_bready  =>s_AXI_Lite_Regs_bready ,
+            AXI_Lite_Regs_bresp   =>s_AXI_Lite_Regs_bresp  ,
+            AXI_Lite_Regs_bvalid  =>s_AXI_Lite_Regs_bvalid ,
+            AXI_Lite_Regs_rdata   =>s_AXI_Lite_Regs_rdata  ,
+            AXI_Lite_Regs_rready  =>s_AXI_Lite_Regs_rready ,
+            AXI_Lite_Regs_rresp   =>s_AXI_Lite_Regs_rresp  ,
+            AXI_Lite_Regs_rvalid  =>s_AXI_Lite_Regs_rvalid ,
+            AXI_Lite_Regs_wdata   =>s_AXI_Lite_Regs_wdata  ,
+            AXI_Lite_Regs_wready  =>s_AXI_Lite_Regs_wready, 
+            AXI_Lite_Regs_wstrb   =>s_AXI_Lite_Regs_wstrb ,
+            AXI_Lite_Regs_wvalid  =>s_AXI_Lite_Regs_wvalid, 
              ---SLAVE FFT_DATA
-            s_axis_info_fft_0_tdata=> s_s_axis_info_fft_tdata,
-            s_axis_info_fft_0_tlast=> s_s_axis_info_fft_tlast,
-            s_axis_info_fft_0_tready=> s_s_axis_info_fft_tready,
-            s_axis_info_fft_0_tvalid =>s_s_axis_info_fft_tvalid,
+            s_axis_info_fft_tdata=> s_s_axis_info_fft_tdata,
+            s_axis_info_fft_tlast=> s_s_axis_info_fft_tlast,
+            s_axis_info_fft_tready=> s_s_axis_info_fft_tready,
+            s_axis_info_fft_tvalid =>s_s_axis_info_fft_tvalid,
             --MASTER SAMPLES 
-            m_axis_n_samples_0_tdata =>s_m_axis_n_samples_tdata,
-            m_axis_n_samples_0_tlast =>s_m_axis_n_samples_tlast,
-            m_axis_n_samples_0_tready=> s_m_axis_n_samples_tready,
-            m_axis_n_samples_0_tvalid =>s_m_axis_n_samples_tvalid
+            m_axis_n_samples_tdata =>s_m_axis_n_samples_tdata,
+            m_axis_n_samples_tlast =>s_m_axis_n_samples_tlast,
+            m_axis_n_samples_tready=> s_m_axis_n_samples_tready,
+            m_axis_n_samples_tvalid =>s_m_axis_n_samples_tvalid
                      );
  
  
@@ -167,11 +167,11 @@ test_bench_ipcoreOnly: entity work.ONLY_IPCORE_wrapper
  s_axi_lite_regs_bready<= '1';
  wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_bvalid = '1';
  s_axi_lite_regs_bready<= '0';
- ---Reg3 number of sumples 
- s_axi_lite_regs_awaddr<= "0001100";                                  
+ ---Reg2 number of sumples 
+ s_axi_lite_regs_awaddr<= "0000100";                                  
  s_axi_lite_regs_awprot<= "000";                                       
  s_axi_lite_regs_awvalid<= '1';                                       
- s_axi_lite_regs_wdata<= "00000000000000000000010000000000"; ---- REG3 1024 samples
+ s_axi_lite_regs_wdata<= "00000000000000000000010000000000"; ---- REG2 1024 samples
  s_axi_lite_regs_wstrb<= "1111";                                      
  s_axi_lite_regs_wvalid<= '1';                                        
  wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_awready = '1';
@@ -182,8 +182,8 @@ test_bench_ipcoreOnly: entity work.ONLY_IPCORE_wrapper
  wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_bvalid = '1';
   s_axi_lite_regs_bready<= '0';                                                 
 
- --Reg4 separation 
- s_axi_lite_regs_awaddr<= "0010000";                                  
+ --Reg3 separation 
+ s_axi_lite_regs_awaddr<= "0001100";                                  
 s_axi_lite_regs_awprot<= "000";                                      
 s_axi_lite_regs_awvalid<= '1';                                       
 s_axi_lite_regs_wdata<= "00000000000000000000000000010110"; ---- 8 de separacion no me valen xd me valen 20 como mínimo 
@@ -197,11 +197,11 @@ s_axi_lite_regs_bready<= '1';
 wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_bvalid = '1';
  s_axi_lite_regs_bready<= '0';                                                 
   
---Reg5 Minimal power 
-s_axi_lite_regs_awaddr<= "0010100";                                  
+--Reg4 Minimal power 
+s_axi_lite_regs_awaddr<= "0010000";                                  
 s_axi_lite_regs_awprot<= "000";                                      
 s_axi_lite_regs_awvalid<= '1';                                       
-s_axi_lite_regs_wdata<= "00000000000000000000000000010010"; ---- REG5 minimal power 50 W 
+s_axi_lite_regs_wdata<= "00000000000000000000000000010010"; ---- REG4 minimal power 50 W 
 s_axi_lite_regs_wstrb<= "1111";                                      
 s_axi_lite_regs_wvalid<= '1';                                        
 wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_awready = '1';
@@ -273,4 +273,6 @@ end process;
 
                 
 end Behavioral;
+
+
 

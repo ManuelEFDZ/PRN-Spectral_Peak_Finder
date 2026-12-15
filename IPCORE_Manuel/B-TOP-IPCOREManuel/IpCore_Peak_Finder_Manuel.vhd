@@ -73,28 +73,28 @@ architecture arch_imp of IpCore_Peak_Finder_Manuel is
       signal S_parte_imaginaria: signed(15 downto 0);
       signal R_0 : std_logic;
       signal R_1 : std_logic;
-      signal R_2 : unsigned(31 downto 0);
-      signal R_3 : INTEGER range 0 to 4096;
-      signal R_4 :unsigned(11 downto 0);
+      signal R_2 : INTEGER range 0 to 4096;
+      signal R_3 :unsigned(11 downto 0);
+      signal R_4 :unsigned(31 downto 0);
       signal R_5 :unsigned(31 downto 0);
       signal R_6 :unsigned(31 downto 0);
       signal R_7 :unsigned(31 downto 0);
-      signal R_8 :unsigned(31 downto 0);
-      signal R_9 : unsigned (11 downto 0); 
-      signal R_10 : unsigned (11 downto 0);
-      signal R_11 : unsigned (11 downto 0);  
+      signal R_8 : unsigned (11 downto 0); 
+      signal R_9 : unsigned (11 downto 0);
+      signal R_10 : unsigned (11 downto 0);  
+      signal R_11 : unsigned(31 downto 0); 
       signal R_12 : unsigned(31 downto 0); 
       signal R_13 : unsigned(31 downto 0); 
       signal R_14 : unsigned(31 downto 0); 
       signal R_15 : unsigned(31 downto 0); 
-      signal R_16 : unsigned(31 downto 0); 
+      signal R_16 : unsigned(31 downto 0);
       signal R_17 : unsigned(31 downto 0);
       signal R_18 : unsigned(31 downto 0);
       signal R_19 : unsigned(31 downto 0);
       signal R_20 : unsigned(31 downto 0);
-      signal R_21 : unsigned(31 downto 0);
+      signal R_21_finish_s_top:std_logic;
+
       signal dataValid: std_logic;
-      signal finish_s_top:std_logic;
 	-- component declaration
 	component IpCore_Peak_Finder_Manuel_slave_stream_v1_0_S_AXIS_Info_FFT is
 		generic (
@@ -121,31 +121,30 @@ architecture arch_imp of IpCore_Peak_Finder_Manuel is
 		port (
 		 info_reg0StartStop: out std_logic;
          info_reg1ACK : out std_logic;
-         info_reg2 : out unsigned(31 downto 0);
-         info_reg3_N_Muestras_FFT: out integer range 0 to 4096;
-         info_reg4_minimasep: out unsigned(11 downto 0);
-         info_reg5_umbral_minimo: out unsigned(31 downto 0);
+         info_reg2_N_Muestras_FFT: out integer range 0 to 4096;
+         info_reg3_minimasep: out unsigned(11 downto 0);
+         info_reg4_umbral_minimo: out unsigned(31 downto 0);
          --escritura
+         infoReg_5 : in unsigned(31 downto 0);
          infoReg_6 : in unsigned(31 downto 0);
          infoReg_7 : in unsigned(31 downto 0);
-         infoReg_8 : in unsigned(31 downto 0);
          escritura_muestras_fft : out std_logic;
-         infoReg_9 : in unsigned (11 downto 0);
+         infoReg_8 : in unsigned (11 downto 0);
+         infoReg_9: in unsigned(11 downto 0); 
          infoReg_10: in unsigned(11 downto 0); 
-         infoReg_11: in unsigned(11 downto 0); 
          
+         infoReg_11 : in unsigned(31 downto 0);
          infoReg_12 : in unsigned(31 downto 0);
          infoReg_13 : in unsigned(31 downto 0);
          infoReg_14 : in unsigned(31 downto 0);
          infoReg_15 : in unsigned(31 downto 0);
-         infoReg_16 : in unsigned(31 downto 0);
          
+         infoReg_16 : in unsigned(31 downto 0);
          infoReg_17 : in unsigned(31 downto 0);
          infoReg_18 : in unsigned(31 downto 0);
          infoReg_19 : in unsigned(31 downto 0);
          infoReg_20 : in unsigned(31 downto 0);
-         infoReg_21 : in unsigned(31 downto 0);
-         info_FINISH : in std_logic;
+         info_reg21FINISH : in std_logic;
          
 		
 		S_AXI_ACLK	: in std_logic;
@@ -218,32 +217,32 @@ IpCore_Peak_Finder_Manuel_slave_lite_v1_0_AXI_Lite_Regs_inst : IpCore_Peak_Finde
 	port map (
 	     info_reg0StartStop =>R_0,
          info_reg1ACK =>R_1,
-         info_reg2=>R_2,
-         info_reg3_N_Muestras_FFT=>R_3,
-         info_reg4_minimasep=>R_4,
-         info_reg5_umbral_minimo=>R_5,
+         info_reg2_N_Muestras_FFT=>R_2,
+         info_reg3_minimasep=>R_3,
+         info_reg4_umbral_minimo=>R_4,
          --escritura
+         infoReg_5 =>R_5,
          infoReg_6 =>R_6,
          infoReg_7 =>R_7,
-         infoReg_8 =>R_8,
 
-         infoReg_9 =>R_9,
+         infoReg_8 =>R_8,
+         infoReg_9=>R_9,
          infoReg_10=>R_10,
-         infoReg_11=>R_11,
                    
+         infoReg_11=>R_11,
          infoReg_12=>R_12,
          infoReg_13=>R_13,
          infoReg_14=>R_14,
          infoReg_15=>R_15,
-         infoReg_16=>R_16,
                    
+         infoReg_16=>R_16,
          infoReg_17=>R_17,
          infoReg_18=>R_18,
          infoReg_19=>R_19,
          infoReg_20=>R_20,
-         infoReg_21=>R_21,
+         info_reg21FINISH=> R_21_finish_s_top,
+
          escritura_muestras_fft => nueva,
-         info_FINISH=>finish_s_top,
 		S_AXI_ACLK	=> axi_lite_regs_aclk,
 		S_AXI_ARESETN	=> axi_lite_regs_aresetn,
 		S_AXI_AWADDR	=> axi_lite_regs_awaddr,
@@ -273,7 +272,7 @@ IpCore_Peak_Finder_Manuel_master_stream_v1_0_M_AXIS_N_Samples_inst : IpCore_Peak
 		C_M_AXIS_TDATA_WIDTH_N_SAMPLES	=> C_M_AXIS_TDATA_WIDTH_N_SAMPLES
 	)
 	port map (
-	    numero_muestras_fft =>R_3,
+	    numero_muestras_fft =>R_2,
 	    registro_escrito=> nueva,
 	    Reg_1_ACK_Finish =>R_1,
 		Reg_0_Start_Stop =>R_0,
@@ -300,32 +299,32 @@ IpCore_Peak_Finder_Manuel_master_stream_v1_0_M_AXIS_N_Samples_inst : IpCore_Peak
             
             Reg_0_Start_Stop => R_0,
             Reg_1_ACK_Finish=> R_1,
-            Reg_3_N_Muestras_FFT => R_3,
-            Reg_4_Minima_Separacion=>R_4,
-            Reg_5_Umbral_minimo_pw =>R_5,
+            Reg_2_N_Muestras_FFT => R_2,
+            Reg_3_Minima_Separacion=>R_3,
+            Reg_4_Umbral_minimo_pw =>R_4,
             
-            Reg_6_Pw_Max =>R_6,
-            Reg_7_Pw_Min =>R_7,
-            Reg_8_P_Media=>R_8,
+            Reg_5_Pw_Max =>R_5,
+            Reg_6_Pw_Min =>R_6,
+            Reg_7_P_Media=>R_7,
             
-            Reg_9_BW_lob1_3dB=>R_9,
-            Reg_10_BW_lob2_A =>R_10,
-            Reg_11_BW_lob2_B =>R_11,
+            Reg_8_BW_lob1_3dB=>R_8,
+            Reg_9_BW_lob2_A =>R_9,
+            Reg_10_BW_lob2_B =>R_10,
             
-            Reg_12_Bin_1=>R_12,
-            Reg_13_Bin_2=>R_13,
-            Reg_14_Bin_3=>R_14,
-            Reg_15_Bin_4=>R_15,
-            Reg_16_Bin_5=>R_16,
+            Reg_11_Bin_1=>R_11,
+            Reg_12_Bin_2=>R_12,
+            Reg_13_Bin_3=>R_13,
+            Reg_14_Bin_4=>R_14,
+            Reg_15_Bin_5=>R_15,
             
-            Reg_17_Pw_1=>R_17,
-            Reg_18_Pw_2=>R_18,
-            Reg_19_Pw_3=>R_19,
-            Reg_20_Pw_4=>R_20,
-            Reg_21_Pw_5=>R_21,
+            Reg_16_Pw_1=>R_16,
+            Reg_17_Pw_2=>R_17,
+            Reg_18_Pw_3=>R_18,
+            Reg_19_Pw_4=>R_19,
+            Reg_20_Pw_5=>R_20,
             
             dato_valid=>dataValid,
-            Finish =>finish_s_top
+            Reg_21_Finish =>R_21_finish_s_top
                     );
 	-- User logic ends
 
