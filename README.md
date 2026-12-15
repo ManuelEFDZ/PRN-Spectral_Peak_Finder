@@ -4,8 +4,8 @@
 **Target Architecture:** Xilinx / AMD FPGAs (Artix-7 / MicroBlaze V / Zynq)  
 **Interfaces:** AXI4-Stream (Slave & Master) + AXI4-Lite (Slave)
 
+[Foto1](BlockDesign.png)
 ---
-
 ## 1. IP Core Objective
 
 This IP Core implements a hardware DSP accelerator on an FPGA for the real-time spectral analysis of **PRN (Pseudo-Random Noise)** signals from GNSS constellations such as **GPS** or **Galileo**. PRN sequences are deterministic, public codes transmitted continuously by each satellite so that receivers can identify, synchronize with, and locate them.
@@ -16,6 +16,7 @@ Processing complex frequency-domain samples delivered by an upstream FFT at **10
 * **$-3\text{ dB}$ Lobe Bandwidth Extraction:** Utilizing an internal **4-BRAM** power buffer, measures the $-3\text{ dB}$ (half-power) bandwidth of the **main lobe** and **both adjacent secondary lobes**—parameters governed by the PRN chip rate ($f_{\text{chip}}$)—along with the **Signal-to-Noise Ratio (SNR)** to confirm signal presence and verify its $\text{sinc}^2(f)$ spectral signature.
 
 ---
+[Foto2](OnlyIPCore_BlockDesign.png)
 
 ## 2. `S_AXIS_Info_FFT` (AXI4-Stream Slave Interface)
 
@@ -35,6 +36,8 @@ Sample ingestion is governed by standard AXI4-Stream `TVALID`/`TREADY` handshaki
 * **Valid Data Processing (`s_axis_info_fft_tvalid`):** Input samples are accepted and processed—computing instantaneous power ($P = I^2 + Q^2$), storing bin power into BRAM, accumulating total spectral power, and updating the Top-5 peak detector—only on rising clock edges when `TVALID = '1'` and the FSM is in the `DSP` state.
 * **Frame Synchronization (`s_axis_info_fft_tlast`):** Included on the interface for AXI4-Stream protocol compliance, while end-of-frame transitions to `DSP_FINISH` are tracked internally when the sample counter reaches $N_{\text{FFT}} - 1$.
 
+---
+[Foto3](FFT_IPCORE_Block.png) 
 ---
 
 ## 3. `AXI_Lite_Regs` (AXI4-Lite Slave Interface)
@@ -100,3 +103,5 @@ Formatted according to the Xilinx LogiCORE IP Fast Fourier Transform specificati
 4. **Poll Completion:** Wait until `FINISH` (`Reg 21`) equals `1`.
 5. **Read Results:** Read `Max Pw`, `Min Pw`, `SNR`, lobe bandwidths (`Reg 8`–`Reg 10`), and Top-5 peak bins/powers (`Reg 11`–`Reg 20`).
 6. **Reset for Next Frame:** Perform a dummy read on `Reg 1` (`FSM Reset Acknowledge`) to clear internal registers and return the FSM to `RESET`.
+---
+[Foto4](ArtyA7.jpg) 
