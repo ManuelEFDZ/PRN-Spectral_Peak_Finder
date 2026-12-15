@@ -2,7 +2,7 @@
 
 **Author:** Manuel Elías Fernández  
 **Target Architecture:** Xilinx / AMD FPGA (Artix-7 / MicroBlaze V )  
-**Interfaces:** AXI4-Stream (Slave & Master) + AXI4-Lite (Slave) 
+**Interfaces:** AXI4-Stream (Slave & Master) + AXI4-Lite (Slave)
 **System Peripherals:** AXI DMA + Xilinx FFT IP + Block RAM +  AXI UART Lite 
 
 ![Foto1](BlockDesign.png)
