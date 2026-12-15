@@ -1,4 +1,4 @@
-# PRN Spectral Peak Finder 
+# PRN DSP | Spectral Peak Finder 
 
 **Author:** Manuel Elías Fernández  
 **Target Architecture:** Xilinx / AMD FPGA (Artix-7 / MicroBlaze V )  
