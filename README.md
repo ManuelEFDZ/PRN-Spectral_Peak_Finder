@@ -9,12 +9,12 @@
 ---
 ## 1. IP Core Objective
 
-This IP Core implements a hardware DSP accelerator on an FPGA for the real-time spectral analysis of **PRN (Pseudo-Random Noise)** signals from GNSS constellations such as **GPS** or **Galileo**. PRN sequences are deterministic, public codes transmitted continuously by each satellite so that receivers can identify, synchronize with, and locate them.
+This IP Core implements a hardware DSP accelerator on an FPGA for the real-time spectral analysis of **PRN (Pseudo-Random Noise)** signals from **GNSS constellations** such as **GPS** or **Galileo**. PRN sequences are deterministic, public codes transmitted continuously by each satellite so that receivers can identify, synchronize with, and **locate them**.
 
 Processing complex frequency-domain samples delivered by an upstream FFT at **100 MHz**, the core executes the following tasks in a single synchronous sweep:
-* **Top-5 Spectral Peak Detection:** Identifies and ranks the 5 highest local power peaks ($I^2 + Q^2$) exceeding a configurable noise threshold while keeping a minimum bin separation.
-* **Doppler Shift Estimation:** Determines the exact frequency bin index of the main lobe's center peak, enabling the host processor to compute the Doppler frequency offset ($\Delta f_d$).
-* **$-3\text{ dB}$ Lobe Bandwidth Extraction:** Using an internal **4-BRAM** power buffer, measures the $-3\text{ dB}$ (half-power) bandwidth of the **main lobe** and **both adjacent secondary lobes**—parameters controlled by the PRN chip rate ($f_{\text{chip}}$)—along with the **Signal-to-Noise Ratio (SNR)** to confirm signal presence and verify its $\text{sinc}^2(f)$ spectral signature.
+- **Top-5 Spectral Peak Detection:** Identifies and ranks the 5 highest local power peaks ($I^2 + Q^2$) exceeding a configurable noise threshold while keeping a minimum bin separation.
+- **Doppler Shift Estimation:** Determines the exact frequency bin index of the main lobe's center peak, enabling the host processor to compute the Doppler frequency offset ($\Delta f_d$).
+- **$-3\text{ dB}$ Lobe Bandwidth Extraction:** Using an internal **4-BRAM** power buffer, measures the $-3\text{ dB}$ (half-power) bandwidth of the **main lobe** and **both adjacent secondary lobes**—parameters controlled by the PRN chip rate ($f_{\text{chip}}$)—along with the **Spectral Peak-to-Average Power Ratio** to confirm signal presence and verify its $\text{sinc}^2(f)$ spectral signature.
 
 ---
 ![Foto2](OnlyIPCore_BlockDesign.png)
@@ -33,9 +33,9 @@ Each 32-bit AXI4-Stream word holds a single complex FFT bin divided into two 16-
 
 ### Flow Control & Handshake Mechanism
 Sample reception is governed by standard AXI4-Stream `TVALID`/`TREADY` handshaking coupled directly to the core's internal Finite State Machine (FSM):
-* **Hardware Backpressure (`s_axis_info_fft_tready`):** Driven directly by the internal FSM status signal (`estoy_en_DSP`). `TREADY` is asserted (`'1'`) exclusively while the FSM is in the `DSP` state, and deasserted (`'0'`) during `RESET`, `DSP_FINISH`, and `RETURN_TO_RESET`. This applies automatic backpressure to pause the upstream FFT pipeline while post-processing calculations (SNR and $-3\text{ dB}$ lobe bandwidths) execute or while awaiting software acknowledgment.
-* **Valid Data Processing (`s_axis_info_fft_tvalid`):** Input samples are accepted and processed—computing instantaneous power ($P = I^2 + Q^2$), storing bin power into BRAM, accumulating total spectral power, and updating the Top-5 peak detector—only on rising clock edges when `TVALID = '1'` and the FSM is in the `DSP` state.
-* **Frame Synchronization (`s_axis_info_fft_tlast`):** Included on the interface for AXI4-Stream protocol compliance, while end-of-frame transitions to `DSP_FINISH` are tracked internally when the sample counter reaches $N_{\text{FFT}} - 1$.
+- **Hardware Backpressure (`s_axis_info_fft_tready`):** Driven directly by the internal FSM status signal (`estoy_en_DSP`). `TREADY` is asserted (`'1'`) exclusively while the FSM is in the `DSP` state, and deasserted (`'0'`) during `RESET`, `DSP_FINISH`, and `RETURN_TO_RESET`. This applies automatic backpressure to pause the upstream FFT pipeline while post-processing calculations (lobe bandwidths) execute or while awaiting software acknowledgment.
+- **Valid Data Processing (`s_axis_info_fft_tvalid`):** Input samples are accepted and processed—computing instantaneous power ($P = I^2 + Q^2$), storing bin power into BRAM, accumulating total spectral power, and updating the Top-5 peak detector—only on rising clock edges when `TVALID = '1'` and the FSM is in the `DSP` state.
+- **Frame Synchronization (`s_axis_info_fft_tlast`):** Included on the interface for AXI4-Stream protocol compliance, while end-of-frame transitions to `DSP_FINISH` are tracked internally when the sample counter reaches $N_{\text{FFT}} - 1$.
 
 ---
 ![Foto3](FFT_IPCORE_Block.png) 
@@ -61,7 +61,7 @@ The `AXI_Lite_Regs` interface provides a 32-bit memory-mapped register bank (22 
 | :--- | :--- | :--- | :--- | :--- |
 | **Reg 5** | `0x14` | **Maximum Power (`Max Pw`)** | RO | Maximum signal power detected across the processed FFT spectrum. |
 | **Reg 6** | `0x18` | **Minimum Power (`Min Pw`)** | RO | Minimum signal power detected across the processed FFT spectrum. |
-| **Reg 7** | `0x1C` | **Signal-to-Noise Ratio (`SNR`)** | RO | Estimated Signal-to-Noise Ratio of the processed spectrum. |
+| **Reg 7** | `0x1C` | **Spectral Peak-to-Average Power Ratio** | RO |Ratio of the maximum detected power to the mean power across the processed FFT frame ($P_{\max} / P_{\text{avg}}$). |
 | **Reg 8** | `0x20` | **Main Lobe Bandwidth (`BW 3 dB`)** | RO | $-3\text{ dB}$ bandwidth (in bins) of the main spectral lobe. |
 | **Reg 9** | `0x24` | **Secondary Lobe A BW (`BW 3 dB`)** | RO | $-3\text{ dB}$ bandwidth (in bins) of adjacent secondary lobe A. |
 | **Reg 10** | `0x28` | **Secondary Lobe B BW (`BW 3 dB`)** | RO | $-3\text{ dB}$ bandwidth (in bins) of adjacent secondary lobe B. |
@@ -102,7 +102,7 @@ Formatted according to the Xilinx LogiCORE IP Fast Fourier Transform specificati
 2. **Start DSP Core:** Assert `START DSP` in `Reg 0` (the core pushes the 24-bit configuration word via `M_AXIS_N_Samples` to the FFT and enters the `DSP` state).
 3. **Stream FFT Frame:** Trigger the DMA / upstream pipeline to stream $N$ complex samples into `S_AXIS_Info_FFT`.
 4. **Poll Completion:** Wait until `FINISH` (`Reg 21`) equals `1`.
-5. **Read Results:** Read `Max Pw`, `Min Pw`, `SNR`, lobe bandwidths (`Reg 8`–`Reg 10`), and Top-5 peak bins/powers (`Reg 11`–`Reg 20`).
+5. **Read Results:** Read `Max Pw`, `Min Pw`, `Spectral Peak-to-Average Power Ratio`, lobe bandwidths (`Reg 8`–`Reg 10`), and Top-5 peak bins/powers (`Reg 11`–`Reg 20`).
 6. **Reset for Next Frame:** Perform a dummy read on `Reg 1` (`FSM Reset Acknowledge`) to clear internal registers and return the FSM to `RESET`.
 ---
-![Foto4](ArtyA7.jpg) 
+![Foto4](ArtyA7.jpg)
