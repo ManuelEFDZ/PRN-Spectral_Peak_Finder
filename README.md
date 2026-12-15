@@ -103,6 +103,6 @@ Formatted according to the Xilinx LogiCORE IP Fast Fourier Transform specificati
 3. **Stream FFT Frame:** Trigger the DMA / upstream pipeline to stream $N$ complex samples into `S_AXIS_Info_FFT`.
 4. **Poll Completion:** Wait until `FINISH` (`Reg 21`) equals `1`.
 5. **Read Results:** Read `Max Pw`, `Min Pw`, `Spectral Peak-to-Average Power Ratio`, lobe bandwidths (`Reg 8`–`Reg 10`), and Top-5 peak bins/powers (`Reg 11`–`Reg 20`).
-6. **Reset for Next Frame:** Perform a dummy read on `Reg 1` (`FSM Reset Acknowledge`) to clear internal registers and return the FSM to `RESET`.
+6. **Reset for Next Frame:** Perform a simple read on `Reg 1` (`FSM Reset Acknowledge`) to clear internal registers and return the FSM to `RESET`.
 ---
 ![Foto4](ArtyA7.jpg)
