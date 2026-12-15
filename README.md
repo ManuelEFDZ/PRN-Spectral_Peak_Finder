@@ -92,7 +92,7 @@ Formatted according to the Xilinx LogiCORE IP Fast Fourier Transform specificati
 
 ---
 
-#### 5. Typical Software Execution Flow
+#### 5. Software Execution Flow
 1. **Set STOP Mode:** Write `0` to **Reg 0** (`0x00`) to ensure the core is idle in `RESET`.
 2. **Configure Parameters:** Write the FFT sample count $N$ to **Reg 2** (`0x08`)—which automatically transmits the 24-bit configuration word via `M_AXIS_N_Samples` to the FFT IP—followed by the minimum peak bin distance in **Reg 3** (`0x0C`) and noise power threshold in **Reg 4** (`0x10`).
 3. **Start DSP Core:** Write `1` to **Reg 0** (`0x00`) to transition the FSM into the `DSP` state.
