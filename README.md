@@ -1,8 +1,9 @@
-# PRN Spectral Peak Finder (`IpCore_Peak_Finder_Manuel_v1.0`)
+# PRN Spectral Peak Finder 
 
 **Author:** Manuel Elías Fernández  
-**Target Architecture:** Xilinx / AMD FPGAs (Artix-7 / MicroBlaze V / Zynq)  
-**Interfaces:** AXI4-Stream (Slave & Master) + AXI4-Lite (Slave)
+**Target Architecture:** Xilinx / AMD FPGA (Artix-7 / MicroBlaze V )  
+**Interfaces:** AXI4-Stream (Slave & Master) + AXI4-Lite (Slave) 
+**System Peripherals:** AXI DMA + Xilinx FFT IP + Block RAM +  AXI UART Lite 
 
 ![Foto1](BlockDesign.png)
 ---
