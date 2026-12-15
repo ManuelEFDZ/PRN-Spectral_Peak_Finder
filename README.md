@@ -36,7 +36,7 @@ Sample ingestion and post-processing are governed by an AXI4-Stream handshake (`
 * **Frame Synchronization & Post-Processing (`DSP_FINISH` state):** `s_axis_info_fft_tlast` is included on the port for AXI4-Stream compliance, while end-of-frame transition to `DSP_FINISH` is triggered internally once the sample counter reaches $N_{\text{FFT}} - 1$. During `DSP_FINISH`, the core sweeps the stored BRAM spectrum (bins `0` to $N - 1$) to compute the $-3\text{ dB}$ lobe bandwidths (`Reg 8`–`Reg 10`), derives `P_avg` (`Reg 7`) by right-shifting accumulated power by $\log_2(N)$ bits, and asserts `FINISH` (`Reg 21`).
 
 
-![Foto3](FT_IPCORE_Block.png)
+![Foto3](FFT_IPCORE_Block.png)
 ---
 
 #### 3. AXI_Lite_Regs (AXI4-Lite Slave Interface)
