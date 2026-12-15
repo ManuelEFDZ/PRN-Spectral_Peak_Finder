@@ -4,7 +4,7 @@
 **Target Architecture:** Xilinx / AMD FPGAs (Artix-7 / MicroBlaze V / Zynq)  
 **Interfaces:** AXI4-Stream (Slave & Master) + AXI4-Lite (Slave)
 
-[Foto1](BlockDesign.png)
+![Foto1](BlockDesign.png)
 ---
 ## 1. IP Core Objective
 
@@ -16,7 +16,7 @@ Processing complex frequency-domain samples delivered by an upstream FFT at **10
 * **$-3\text{ dB}$ Lobe Bandwidth Extraction:** Utilizing an internal **4-BRAM** power buffer, measures the $-3\text{ dB}$ (half-power) bandwidth of the **main lobe** and **both adjacent secondary lobes**—parameters governed by the PRN chip rate ($f_{\text{chip}}$)—along with the **Signal-to-Noise Ratio (SNR)** to confirm signal presence and verify its $\text{sinc}^2(f)$ spectral signature.
 
 ---
-[Foto2](OnlyIPCore_BlockDesign.png)
+![Foto2](OnlyIPCore_BlockDesign.png)
 
 ## 2. `S_AXIS_Info_FFT` (AXI4-Stream Slave Interface)
 
@@ -37,7 +37,7 @@ Sample ingestion is governed by standard AXI4-Stream `TVALID`/`TREADY` handshaki
 * **Frame Synchronization (`s_axis_info_fft_tlast`):** Included on the interface for AXI4-Stream protocol compliance, while end-of-frame transitions to `DSP_FINISH` are tracked internally when the sample counter reaches $N_{\text{FFT}} - 1$.
 
 ---
-[Foto3](FFT_IPCORE_Block.png) 
+![Foto3](FFT_IPCORE_Block.png) 
 ---
 
 ## 3. `AXI_Lite_Regs` (AXI4-Lite Slave Interface)
@@ -104,4 +104,4 @@ Formatted according to the Xilinx LogiCORE IP Fast Fourier Transform specificati
 5. **Read Results:** Read `Max Pw`, `Min Pw`, `SNR`, lobe bandwidths (`Reg 8`–`Reg 10`), and Top-5 peak bins/powers (`Reg 11`–`Reg 20`).
 6. **Reset for Next Frame:** Perform a dummy read on `Reg 1` (`FSM Reset Acknowledge`) to clear internal registers and return the FSM to `RESET`.
 ---
-[Foto4](ArtyA7.jpg) 
+![Foto4](ArtyA7.jpg) 
