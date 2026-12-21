@@ -168,8 +168,8 @@ test_bench_ipcorewithFFT: entity work.FFT_IPCORE_wrapper
  s_axi_lite_regs_bready<= '1';
  wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_bvalid = '1';
  s_axi_lite_regs_bready<= '0';
- ---Reg3 number of sumples 
- s_axi_lite_regs_awaddr<= "0001100";                                  
+ ---Reg2 number of sumples 
+ s_axi_lite_regs_awaddr<= "0001000";                                  
  s_axi_lite_regs_awprot<= "000";                                       
  s_axi_lite_regs_awvalid<= '1';                                       
  s_axi_lite_regs_wdata<= "00000000000000000000010000000000"; ---- REG3 1024 samples
@@ -183,8 +183,8 @@ test_bench_ipcorewithFFT: entity work.FFT_IPCORE_wrapper
  wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_bvalid = '1';
   s_axi_lite_regs_bready<= '0';                                                 
 
- --Reg4 separation 
- s_axi_lite_regs_awaddr<= "0010000";                                  
+ --Reg3 separation 
+ s_axi_lite_regs_awaddr<= "0001100";                                  
 s_axi_lite_regs_awprot<= "000";                                      
 s_axi_lite_regs_awvalid<= '1';                                       
 s_axi_lite_regs_wdata<= "00000000000000000000000000010110"; ---- 22 de separacion
@@ -198,11 +198,11 @@ s_axi_lite_regs_bready<= '1';
 wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_bvalid = '1';
  s_axi_lite_regs_bready<= '0';                                                 
   
---Reg5 Minimal power 
-s_axi_lite_regs_awaddr<= "0010100";                                  
+--Reg4 Minimal power 
+s_axi_lite_regs_awaddr<= "0010000";                                  
 s_axi_lite_regs_awprot<= "000";                                      
 s_axi_lite_regs_awvalid<= '1';                                       
-s_axi_lite_regs_wdata<= "00000000000000000000000000000000"; ---- REG5 minimal power 0 W  de momento
+s_axi_lite_regs_wdata<= "00000000000000000000000000110010"; ---- REG5 minimal power 0 W  de momento
 s_axi_lite_regs_wstrb<= "1111";                                      
 s_axi_lite_regs_wvalid<= '1';                                        
 wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_awready = '1';
