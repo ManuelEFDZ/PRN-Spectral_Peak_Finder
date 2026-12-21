@@ -237,7 +237,7 @@ wait until rising_edge(ACLK_100MHz) and s_axi_lite_regs_bvalid = '1';
            s_s_axis_info_fft_tdata<=(others=>'0');
            s_s_axis_info_fft_tvalid<= '0';
            s_s_axis_info_fft_tlast<= '0';
-          wait until rising_edge(ACLK_100MHz) and RESETN = '1' and  s_s_axis_info_fft_tready = '1' and startDSP = '1';---Y AQUI ES DONDE APARECE GEMINI;
+          wait until rising_edge(ACLK_100MHz) and RESETN = '1' and  s_s_axis_info_fft_tready = '1' and startDSP = '1';
 
         for i in 0 to 1023 loop
            s_s_axis_info_fft_tvalid<= '1';
