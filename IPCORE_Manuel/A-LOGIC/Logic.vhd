@@ -97,10 +97,10 @@ begin
 
     process(aclk)
         variable actual_pw      : unsigned(31 downto 0);
-        variable sep1           : boolean ; -----(Bin-1) -Bin_1 >= Reg_4_Minima_Separacion
-        variable sep2           : boolean ; -----(Bin-1) -Bin_2 >=Reg_4_Minima_Separacion
-        variable sep3           : boolean ; -----(Bin-1) -Bin_3 >=Reg_4_Minima_Separacion
-        variable sep4           : boolean ; -----(Bin-1) -Bin_4 >=Reg_4_Minima_Separacion
+        variable sep1           : boolean ; -----(Bin-1) -Bin_1 >=  Reg_3_Minima_Separacion
+        variable sep2           : boolean ; -----(Bin-1) -Bin_2 >= Reg_3_Minima_Separacion
+        variable sep3           : boolean ; -----(Bin-1) -Bin_3 >= Reg_3_Minima_Separacion
+        variable sep4           : boolean ; -----(Bin-1) -Bin_4 >= Reg_3_Minima_Separacion
         variable ultima_muestra : unsigned(11 downto 0) ; ---1024 -1
     begin
         if rising_edge(aclk) then
