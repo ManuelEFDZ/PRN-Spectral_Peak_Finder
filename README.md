@@ -4,7 +4,7 @@
 **Interfaces:** AXI4-Stream (Slave & Master) + AXI4-Lite (Slave)  
 **System Peripherals:** AXI DMA + Xilinx FFT IP + Block RAM + AXI UART Lite  
 
-![Foto1](BlockDesign.png)
+![Foto1](B2B_ready.png)
 
 ----
 #### 1. IP Core Objective
