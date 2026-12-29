@@ -260,8 +260,8 @@ int main(void) {
     }
 
     /* Reset de valores escribiendo en  Reg1 */
-	*mydir_reg1 = 1;
-    if (*mydir_reg1 == 1) {
+	*mydir_reg1 = 0;
+    if (*mydir_reg1 == 0) {
         xil_printf("\r\n--- Despues de RESET ---\r\n");
         xil_printf("Valor de Bin1 RESET       : %u\r\n", *mydir_reg11);
         xil_printf("Valor de Bin2 RESET       : %u\r\n", *mydir_reg12);
