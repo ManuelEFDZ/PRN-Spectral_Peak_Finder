@@ -54,7 +54,7 @@ begin
                 else
                   
                      
-                     if Reg_0_Start_Stop = '0' and M_AXIS_TREADY = '1' and  mandado ='0'  and registro_escrito = '1' then
+                     if Reg_0_Start_Stop = '0'  and  mandado ='0'  and registro_escrito = '1' then
   
                      
                        if numero_muestras_fft = 32 then 
@@ -104,5 +104,3 @@ M_AXIS_TVALID<= m_tvalid;
 M_AXIS_TDATA<= m_tdata;
 
 end implementation;
-
---ready to upload
