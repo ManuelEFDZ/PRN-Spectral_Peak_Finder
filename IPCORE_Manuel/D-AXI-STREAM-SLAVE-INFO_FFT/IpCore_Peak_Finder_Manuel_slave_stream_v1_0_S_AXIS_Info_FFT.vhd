@@ -58,8 +58,6 @@ begin
 end process; 
 parte_real<= s_parte_real;
 parte_imaginaria<= s_parte_imaginaria; 
-S_AXIS_TREADY<=S_AXIS_TVALID;
+S_AXIS_TREADY<='1';
 dato_valid<= s_dato_valid;
 end arch_imp;
- 
- --ready to upload
