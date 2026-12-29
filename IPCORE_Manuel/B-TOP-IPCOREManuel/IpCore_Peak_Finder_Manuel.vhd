@@ -61,7 +61,9 @@ entity IpCore_Peak_Finder_Manuel is
 		m_axis_n_samples_aresetn	: in std_logic;
 		m_axis_n_samples_tvalid	: out std_logic;
 		m_axis_n_samples_tdata	: out std_logic_vector(C_M_AXIS_TDATA_WIDTH_N_SAMPLES-1 downto 0);
-		m_axis_n_samples_tready	: in std_logic
+		m_axis_n_samples_tready	: in std_logic;
+		
+		actual_bin_paraila : out std_logic_vector(11 downto 0)
 
 	);
 end IpCore_Peak_Finder_Manuel;
@@ -93,6 +95,7 @@ architecture arch_imp of IpCore_Peak_Finder_Manuel is
       signal R_19 : unsigned(31 downto 0);
       signal R_20 : unsigned(31 downto 0);
       signal R_21_finish_s_top:std_logic;
+      signal s_signal_ila_bin_Actual : std_logic_vector(11 downto 0);
 
       signal dataValid: std_logic;
 	-- component declaration
@@ -324,10 +327,10 @@ IpCore_Peak_Finder_Manuel_master_stream_v1_0_M_AXIS_N_Samples_inst : IpCore_Peak
             Reg_20_Pw_5=>R_20,
             
             dato_valid=>dataValid,
-            Reg_21_Finish =>R_21_finish_s_top
+            Reg_21_Finish =>R_21_finish_s_top,
+            actual_bin_ila => s_signal_ila_bin_Actual
                     );
 	-- User logic ends
-
+    actual_bin_paraila<=s_signal_ila_bin_Actual;
 end arch_imp;
 
---ready to upload
