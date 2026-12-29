@@ -149,7 +149,7 @@ architecture arch_imp of IpCore_Peak_Finder_Manuel_slave_lite_v1_0_AXI_Lite_Regs
 	signal slv_reg2	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg3	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg4	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
-	signal slv_reg5 :std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+	signal slv_reg5:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg6	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg7	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg8	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
@@ -272,6 +272,8 @@ begin
 	      slv_reg4 <= (others => '0');
 	   -- slv_reg5 <= (others => '0');
 	      s_escritura_muestras_fft<= '0';
+	      s_regACK <= '0';
+
 	    --  slv_reg6 <= (others => '0');
 	    --  slv_reg7 <= (others => '0');
 	    --  slv_reg8 <= (others => '0');
@@ -290,6 +292,7 @@ begin
 	      -- slv_reg21 <= (others => '0');
 	    else
 	      s_escritura_muestras_fft<= '0';
+	      s_regACK <= '0';
 	      if (S_AXI_WVALID = '1') then
 	          case (mem_logic) is
 	          when b"00000" =>
@@ -305,7 +308,7 @@ begin
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
 	                -- slave registor 1
-	       	        
+	                s_regACK <= '1';
 	                slv_reg1(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
@@ -314,8 +317,9 @@ begin
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
 	                -- slave registor 2
+	                  s_escritura_muestras_fft<= '1';
+
 	                slv_reg2(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
-	                s_escritura_muestras_fft<= '1';
 	              end if;
 	            end loop;
 	          when b"00011" =>
@@ -374,9 +378,7 @@ begin
 	          axi_rvalid <= '0';                                          
 	          axi_rresp <= (others => '0');                                          
 	          state_read <= Idle;   
-	          s_regACK <= '0';   
 	        else      
-	           s_regACK    <= '0';  
 	          case (state_read) is                                          
 	            when Idle =>		--Initial state inidicating reset is done and ready to receive read/write transactions                                          
 	                if (S_AXI_ARESETN = '1') then                                          
@@ -398,11 +400,7 @@ begin
 	                  axi_rvalid <= '0';                                          
 	                  axi_arready <= '1';                                          
 	                  state_read <= Raddr;   
-	                  if (axi_araddr(ADDR_LSB+OPT_MEM_ADDR_BITS downto ADDR_LSB) = "00001") then
-                       s_regACK <= '1';
-                       end if;
-                   
-                
+	     
 	                else                                          
 	                  state_read <= state_read;                                          
 	                end if;                                          
@@ -508,4 +506,4 @@ begin
    
 end arch_imp;
 
---ready to upload
+
