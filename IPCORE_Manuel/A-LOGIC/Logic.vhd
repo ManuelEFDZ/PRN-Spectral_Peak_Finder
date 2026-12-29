@@ -15,7 +15,7 @@ entity Logic is
 
         -- Registros de control y configuración
         Reg_0_Start_Stop        : in  std_logic;
-        Reg_1_ACK_Finish        : in  std_logic; -- que viene de la lectura del reg 1
+        Reg_1_ACK_Finish        : in  std_logic; -- que viene de la escritura del reg 1
         Reg_2_N_Muestras_FFT    : in  integer range 0 to 4096;
         Reg_3_Minima_Separacion : in  unsigned(11 downto 0);
         Reg_4_Umbral_minimo_pw  : in  unsigned(31 downto 0);
@@ -46,7 +46,8 @@ entity Logic is
 
         -- Señales de estado y validación
         Reg_21_Finish           : out std_logic;
-        dato_valid              : in  std_logic
+        dato_valid              : in  std_logic;
+        actual_bin_ila : out std_logic_vector(11 downto 0)
     );
 end Logic;
 
@@ -255,6 +256,8 @@ begin
                             actual_bin     <= (others => '0');
                             lectura_valida <= '0';
                         end if;
+                        
+                     
 
                         if lectura_valida = '1' then
                             BRAM_pw_read_anterior <= BRAM_pw_read;
@@ -387,7 +390,7 @@ begin
                             end if;
                         end if;
 
-                        if Reg_1_ACK_Finish = '1' then
+                        if Reg_1_ACK_Finish = '1' and Reg_0_Start_Stop = '1' then
                             estado <= RESET;
                         elsif Reg_0_Start_Stop = '0' then
                             estado <= DSP_FINISH;
@@ -491,6 +494,7 @@ begin
     Reg_10_BW_lob2_B  <= Bin_Lobulo_2_Bsegundo - Bin_Lobulo_2_Bprimero when fin_lob2_B = '1' else (others => '0');
 
     Reg_21_Finish     <= terminado;
+    actual_bin_ila<= std_logic_vector(actual_bin);
 
 end Behavioral;
 
