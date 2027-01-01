@@ -101,5 +101,10 @@ Formatted according to the Xilinx LogiCORE IP Fast Fourier Transform specificati
 6. **Read Results:** Read `Max Pw` (**Reg 5**), `Min Pw` (**Reg 6**), `P_avg` (**Reg 7**, computing $P_{\max} / P_{\text{avg}}$ in software), $-3\text{ dB}$ lobe bandwidths (**Reg 8–Reg 10**), and Top-5 peak bins/powers (**Reg 11–Reg 20**).
 7. **Stop & Acknowledge Reset for Next Frame:** Write `0` to **Reg 0** (`0x00`), then perform a write to **Reg 1** (`0x04`) to generate the 1-cycle `ACK` pulse that clears output registers, returns the FSM to `RESET`, and re-arms `M_AXIS_N_Samples`.
 
+![Foto5](tx1.png)
+![Foto6](tx2.png)
+
 ![Foto4](ArtyA7.jpg)
+
+
 
