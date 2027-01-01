@@ -1,3 +1,6 @@
+
+
+
 #include <stdint.h>
 #include "xparameters.h"
 #include "xaxidma.h"
@@ -5,8 +8,14 @@
 #include "xil_printf.h"
 #include <math.h>
 
+
+
+
+
 /* Dirección base del AXI DMA */
 #define DMA_BASEADDR    XPAR_XAXIDMA_0_BASEADDR
+
+
 
 /* Buffer en BRAM compartida para el DMA */
 volatile uint32_t *tx_buffer = (volatile uint32_t *)0xC0000000;
@@ -16,7 +25,7 @@ int FM = 500;
 
 /* Registros AXI4-Lite del Peak Finder (base 0x44A00000, mapa de 22 registros) */
 volatile uint32_t *mydir_reg0  = (volatile uint32_t *)0x44A00000; // Reg0  Start/Stop
-volatile uint32_t *mydir_reg1  = (volatile uint32_t *)0x44A00004; // Reg1  Reset (lectura)
+volatile uint32_t *mydir_reg1  = (volatile uint32_t *)0x44A00004; // Reg1  Reset (escritura), cuando se escribe en el se pone a 1 
 volatile uint32_t *mydir_reg2  = (volatile uint32_t *)0x44A00008; // Reg2  N_Muestras
 volatile uint32_t *mydir_reg3  = (volatile uint32_t *)0x44A0000C; // Reg3  Min_Sep
 volatile uint32_t *mydir_reg4  = (volatile uint32_t *)0x44A00010; // Reg4  Umbral
@@ -68,20 +77,24 @@ int init_dma(void) {
 int main(void) {
     int status;
 
+    
+
+
     xil_printf("\r\n--- Iniciando Peak Finder PRIMERA TRANSFERENCIA ---\r\n");
 
+    
     /* Configuración inicial en STOP */
     *mydir_reg0 = 0;
     *mydir_reg2 = 1024; // Número de muestras (ej. 256, 512, 1024, 2048, 4096)
     *mydir_reg3 = 22;
     *mydir_reg4 = 500;
-
     /* Variables dinámicas dependientes de Reg2 (N_Muestras) */
-    uint32_t n_samples = *mydir_reg2;
-    uint32_t tx_bytes  = (*mydir_reg2) * sizeof(uint32_t);
-    uint32_t centro    = n_samples / 2;
+     uint32_t n_samples = *mydir_reg2;
+     uint32_t tx_bytes  = (*mydir_reg2) * sizeof(uint32_t);
+     uint32_t centro    = n_samples / 2;
 
-    /* Rellenar el buffer con pulso de prueba centrado (16b Imag arriba | 16b Real abajo) */
+
+       /* Rellenar el buffer con pulso de prueba centrado (16b Imag arriba | 16b Real abajo) */
     for (uint32_t y = 0; y < n_samples; y++) {
         int16_t real_part = 0;
         int16_t imag_part = 0;
@@ -126,6 +139,7 @@ int main(void) {
     }
 
     if (*regFinish == 1) {
+
         xil_printf("Valor de Bin1       : %u\r\n", *mydir_reg11);
         xil_printf("Valor de Bin2       : %u\r\n", *mydir_reg12);
         xil_printf("Valor de Bin3       : %u\r\n", *mydir_reg13);
@@ -151,12 +165,13 @@ int main(void) {
         xil_printf("Valor de BW2lobuloB en Hz    : %u\r\n", (*mydir_reg10) * FS / n_samples);
 
         /* Poner en STOP antes de resetear la FSM */
-        *mydir_reg0 = 0;
+            *mydir_reg0 = 0;
+
+        
     }
 
     /* Reset de valores escribiendo  Reg1 */
-	*mydir_reg1 = 1;
-    if (*mydir_reg1 == 1) {
+	*mydir_reg1 = 24;    // Valor claramente random 
         xil_printf("\r\n--- Despues de RESET ---\r\n");
         xil_printf("Valor de Bin1 RESET       : %u\r\n", *mydir_reg11);
         xil_printf("Valor de Bin2 RESET       : %u\r\n", *mydir_reg12);
@@ -176,22 +191,22 @@ int main(void) {
         xil_printf("Valor de BW1lobulo RESET  : %u\r\n", *mydir_reg8);
         xil_printf("Valor de BW2lobuloA RESET : %u\r\n", *mydir_reg9);
         xil_printf("Valor de BW2lobuloB RESET : %u\r\n", *mydir_reg10);
-    }
 
-    /* AQUI SIGUE EN STOP DESDE LA ULTIMA LECTURA DE DATOS */
-    xil_printf("\r\n--- Iniciando Peak Finder SEGUNDA TRANSFERENCIA ---\r\n");
-
+    // ya tengo el stop de la primera
+    
+    // conf
     /* Configuración inicial en STOP */
     *mydir_reg0 = 0;
     *mydir_reg2 = 512; // Número de muestras (ej. 256, 512, 1024, 2048, 4096)
     *mydir_reg3 = 22;
     *mydir_reg4 = 500;
+    /* Variables dinámicas dependientes de Reg2 (N_Muestras) */
+      n_samples = *mydir_reg2;
+      tx_bytes  = (*mydir_reg2) * sizeof(uint32_t);
+      centro    = n_samples / 2;
 
-    n_samples = *mydir_reg2;
-    tx_bytes  = (*mydir_reg2) * sizeof(uint32_t);
-    centro    = n_samples / 2;
 
-    /* Rellenar el segundo buffer con pulso de prueba centrado (16b Imag arriba | 16b Real abajo) */
+       /* Rellenar el buffer con pulso de prueba centrado (16b Imag arriba | 16b Real abajo) */
     for (uint32_t y = 0; y < n_samples; y++) {
         int16_t real_part = 0;
         int16_t imag_part = 0;
@@ -203,19 +218,23 @@ int main(void) {
         tx_buffer[y] = ((uint32_t)(uint16_t)imag_part << 16) | (uint16_t)real_part;
     }
 
+    /* Inicializar el AXI DMA */
+    if (init_dma() != XST_SUCCESS) {
+        return XST_FAILURE;
+    }
+
     /* Volcar caché a memoria antes de la transferencia */
     Xil_DCacheFlushRange((UINTPTR)tx_buffer, tx_bytes);
-
     /* START */
     *mydir_reg0 = 1;
 
-    /* Lanzar segunda transferencia MM2S (Memoria -> Periférico) */
+    /* Lanzar transferencia MM2S (Memoria -> Periférico) */
     status = XAxiDma_SimpleTransfer(&AxiDma, (UINTPTR)tx_buffer, tx_bytes, XAXIDMA_DMA_TO_DEVICE);
     if (status != XST_SUCCESS) {
-        xil_printf("Error al lanzar transferencia segunda MM2S: %d\r\n", status);
+        xil_printf("Error al lanzar transferencia MM2S: %d\r\n", status);
         return XST_FAILURE;
     } else {
-        xil_printf("BIEN sin Error al lanzar segunda transferencia MM2S: %d\r\n", status);
+        xil_printf("BIEN sin Error al lanzar transferencia MM2S: %d\r\n", status);
     }
 
     /* Esperar a que termine la transferencia DMA */
@@ -231,6 +250,7 @@ int main(void) {
     }
 
     if (*regFinish == 1) {
+
         xil_printf("Valor de Bin1       : %u\r\n", *mydir_reg11);
         xil_printf("Valor de Bin2       : %u\r\n", *mydir_reg12);
         xil_printf("Valor de Bin3       : %u\r\n", *mydir_reg13);
@@ -256,12 +276,13 @@ int main(void) {
         xil_printf("Valor de BW2lobuloB en Hz    : %u\r\n", (*mydir_reg10) * FS / n_samples);
 
         /* Poner en STOP antes de resetear la FSM */
-        *mydir_reg0 = 0;
+            *mydir_reg0 = 0;
+
+        
     }
 
-    /* Reset de valores escribiendo en  Reg1 */
-	*mydir_reg1 = 0;
-    if (*mydir_reg1 == 0) {
+    /* Reset de valores escribiendo  Reg1 */
+	*mydir_reg1 = 24;    // Valor claramente random 
         xil_printf("\r\n--- Despues de RESET ---\r\n");
         xil_printf("Valor de Bin1 RESET       : %u\r\n", *mydir_reg11);
         xil_printf("Valor de Bin2 RESET       : %u\r\n", *mydir_reg12);
@@ -281,7 +302,7 @@ int main(void) {
         xil_printf("Valor de BW1lobulo RESET  : %u\r\n", *mydir_reg8);
         xil_printf("Valor de BW2lobuloA RESET : %u\r\n", *mydir_reg9);
         xil_printf("Valor de BW2lobuloB RESET : %u\r\n", *mydir_reg10);
-    }
 
-    return 0;
+
+    
 }
