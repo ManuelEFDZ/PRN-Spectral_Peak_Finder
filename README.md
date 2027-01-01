@@ -4,6 +4,7 @@
 **Interfaces:** AXI4-Stream (Slave & Master) + AXI4-Lite (Slave)  
 **System Peripherals:** AXI DMA + Xilinx FFT IP + Block RAM + AXI UART Lite  
 
+**WNS:** 0.251 , **TNS:** 0.000 , **WHS:** 0.017, **THS:** 0.000
 ![Foto1](B2B_ready.png)
 
 ----
