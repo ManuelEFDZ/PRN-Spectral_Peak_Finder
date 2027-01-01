@@ -15,7 +15,7 @@ entity Logic is
 
         -- Registros de control y configuración
         Reg_0_Start_Stop        : in  std_logic;
-        Reg_1_ACK_Finish        : in  std_logic; -- que viene de la escritura del reg 1
+        Reg_1_ACK_Finish        : in  std_logic; -- que viene de la lectura del reg 1
         Reg_2_N_Muestras_FFT    : in  integer range 0 to 4096;
         Reg_3_Minima_Separacion : in  unsigned(11 downto 0);
         Reg_4_Umbral_minimo_pw  : in  unsigned(31 downto 0);
@@ -390,10 +390,8 @@ begin
                             end if;
                         end if;
 
-                        if Reg_1_ACK_Finish = '1' and Reg_0_Start_Stop = '1' then
+                        if Reg_1_ACK_Finish = '1' then
                             estado <= RESET;
-                        elsif Reg_0_Start_Stop = '0' then
-                            estado <= DSP_FINISH;
                         end if;
 
                     -- --------------------------------------------------------
