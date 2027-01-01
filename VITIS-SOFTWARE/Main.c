@@ -227,6 +227,8 @@ int main(void) {
     Xil_DCacheFlushRange((UINTPTR)tx_buffer, tx_bytes);
     /* START */
     *mydir_reg0 = 1;
+        xil_printf("\r\n--- Iniciando Peak Finder Segunda TRANSFERENCIA ---\r\n");
+
 
     /* Lanzar transferencia MM2S (Memoria -> Periférico) */
     status = XAxiDma_SimpleTransfer(&AxiDma, (UINTPTR)tx_buffer, tx_bytes, XAXIDMA_DMA_TO_DEVICE);
