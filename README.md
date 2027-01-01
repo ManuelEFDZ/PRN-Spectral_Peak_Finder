@@ -4,7 +4,7 @@
 **Interfaces:** AXI4-Stream (Slave & Master) + AXI4-Lite (Slave)  
 **System Peripherals:** AXI DMA + Xilinx FFT IP + Block RAM + AXI UART Lite  
 
-**Timing Closure (100 MHz):** WNS `+0.251 ns` | TNS `0.000 ns` | WHS `+0.017 ns` | THS `0.000 ns`
+**Timing (100 MHz):** WNS `+0.251 ns` | TNS `0.000 ns` | WHS `+0.017 ns` | THS `0.000 ns`
 
 ![Foto1](B2B_ready.png)
 
